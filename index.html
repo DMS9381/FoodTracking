@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Food Tracker (jQuery)</title>
+
+ 
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f2f2f2;
+            padding: 20px;
+        }
+
+        .box {
+            background: white;
+            padding: 20px;
+            width: 400px;
+        }
+
+        select, input, button {
+            width: 100%;
+            padding: 8px;
+            margin-top: 10px;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            background: #eeeeee;
+            margin-top: 5px;
+            padding: 6px;
+        }
+
+        .total {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .message {
+            margin-top: 10px;
+            font-weight: bold;
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>Food Tracker</h2>
+
+ 
+    <select id="mealCategory">
+        <option value="">Select Meal Category</option>
+        <option value="Breakfast">Breakfast</option>
+        <option value="Lunch">Lunch</option>
+        <option value="Dinner">Dinner</option>
+        <option value="Snacks">Snacks</option>
+    </select>
+
+
+    <select id="food">
+        <option value="">Select Food</option>
+
+        <option value="Idli" data-price="40" data-cal="120">Idli - ₹40</option>
+        <option value="Dosa" data-price="60" data-cal="200">Dosa - ₹60</option>
+        <option value="Poha" data-price="50" data-cal="180">Poha - ₹50</option>
+        <option value="Upma" data-price="45" data-cal="170">Upma - ₹45</option>
+
+        <option value="Veg Meals" data-price="150" data-cal="500">Veg Meals - ₹150</option>
+        <option value="Chicken Biryani" data-price="220" data-cal="700">Chicken Biryani - ₹220</option>
+
+        <option value="Chapati Curry" data-price="120" data-cal="400">Chapati Curry - ₹120</option>
+        <option value="Paneer Butter Masala" data-price="180" data-cal="450">Paneer Butter Masala - ₹180</option>
+        <option value="Fried Rice" data-price="140" data-cal="420">Fried Rice - ₹140</option>
+        <option value="Grilled Chicken" data-price="200" data-cal="480">Grilled Chicken - ₹200</option>
+
+        <option value="Samosa" data-price="20" data-cal="150">Samosa - ₹20</option>
+        <option value="Sandwich" data-price="80" data-cal="250">Sandwich - ₹80</option>
+    </select>
+
+    <input type="number" id="qty" value="1" min="1">
+
+    <button id="addBtn">Add Food</button>
+
+    <h3>Your Meals</h3>
+    <ul id="orderList"></ul>
+
+    <div class="total">
+        Total Price: ₹<span id="totalAmount">0</span>
+    </div>
+
+    <div class="total">
+        Total Calories: <span id="totalCalories">0</span> cal
+    </div>
+
+    <button id="placeBtn">Place Order</button>
+
+    <div id="message" class="message"></div>
+
+</div>
+
+<script>
+
+class FoodItem {
+    constructor(category, name, price, calories, qty) {
+        this.category = category;
+        this.name = name;
+        this.price = price;
+        this.calories = calories;
+        this.qty = qty;
+    }
+
+    getTotalPrice() {
+        return this.price * this.qty;
+    }
+
+    getTotalCalories() {
+        return this.calories * this.qty;
+    }
+
+    getDetails() {
+        return this.category + " - " +
+               this.name + " (" + this.qty + ") - ₹" +
+               this.getTotalPrice() + " | " +
+               this.getTotalCalories() + " cal";
+    }
+}
+
+class FoodApp {
+    constructor() {
+        this.totalPrice = 0;
+        this.totalCalories = 0;
+    }
+
+    add(item) {
+        $("#orderList").append("<li>" + item.getDetails() + "</li>");
+
+        this.totalPrice += item.getTotalPrice();
+        this.totalCalories += item.getTotalCalories();
+
+        $("#totalAmount").text(this.totalPrice);
+        $("#totalCalories").text(this.totalCalories);
+    }
+
+    place() {
+        if (this.totalPrice === 0) {
+            alert("Your cart is empty");
+            return;
+        }
+
+        $("#message").text(
+            "Order placed! Total Paid: ₹" + this.totalPrice +
+            " | Calories: " + this.totalCalories + " cal"
+        );
+
+        $("#orderList").empty();
+        $("#totalAmount").text(0);
+        $("#totalCalories").text(0);
+
+        this.totalPrice = 0;
+        this.totalCalories = 0;
+    }
+}
+
+
+
+    var app = new FoodApp();
+
+    $("#addBtn").click(function() {
+
+        var category = $("#mealCategory").val();
+        var selectedOption = $("#food option:selected");
+
+        var name = selectedOption.val();
+        var price = Number(selectedOption.data("price"));
+        var cal = Number(selectedOption.data("cal"));
+        var qty = Number($("#qty").val());
+
+        if (category === "") {
+            alert("Please select meal category");
+            return;
+        }
+
+        if (name === "") {
+            alert("Please select food");
+            return;
+        }
+
+        var item = new FoodItem(category, name, price, cal, qty);
+        app.add(item);
+    });
+
+    $("#placeBtn").click(function() {
+        app.place();
+    
+
+});
+
+</script>
+
+</body>
+</html>
